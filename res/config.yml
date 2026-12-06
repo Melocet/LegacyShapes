@@ -1,0 +1,23 @@
+# Old (1.7/1.8) collision shapes, applied when the server starts. A restart is needed after a change.
+ladder: true
+lily-pad: true
+carpet: true
+# candles (1.17+) show up as cocoa pods on old clients: no collision, so nobody gets pulled back
+candle: true
+
+# The rest only touch players on old clients (the proxy tells this server which ones). Also on a restart.
+# Before 1.16 fire can't be aimed at: the hit lands on the block under it, which a modern server breaks.
+# true: for those clients that hit puts the fire out again (plot protection still applies).
+extinguish-fire: true
+# 1.8 and older: the server sends the block place, item pickup and experience pickup sounds that newer
+# clients play themselves.
+sounds: true
+# 1.8 and older have no fuel slot in the brewing stand: right-click it with blaze powder to fuel it
+# (sneak for the whole stack), left-click to take the powder back.
+brewing: true
+# 1.7 has no lapis slot in the enchanting table: the player's lapis goes in while it is open.
+enchanting: true
+# 1.7 has no slime blocks: falling on one bounces them like it does everyone else.
+slime-bounce: true
+# 1.8 and older have no elytra: while gliding, the server flies them.
+elytra: true

@@ -1,0 +1,7 @@
+name: LegacyShapes
+version: '1.2.0'
+main: com.melocet.legacyshapes.LegacyShapes
+api-version: '1.21'
+load: STARTUP
+author: Melocet
+description: Old-client fixes behind a ViaRewind proxy - 1.8 ladder, lily pad and carpet shapes, walk-through candles, fire, sounds, brewing, enchanting, slime and elytra. Adapted from ViaRewind-Legacy-Support (GPL-3.0).
