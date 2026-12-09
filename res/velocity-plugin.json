@@ -1,0 +1,1 @@
+{"id":"legacyshapes","name":"LegacyShapes","version":"${version}","description":"Tells the Paper servers behind this proxy each player's real client version, for LegacyShapes","url":"https://github.com/Melocet/LegacyShapes","authors":["Melocet"],"dependencies":[{"id":"viaversion","optional":true}],"main":"com.melocet.legacyshapes.velocity.ProxyRelay"}

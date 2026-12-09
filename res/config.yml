@@ -8,7 +8,8 @@ candle: true
 # with something on top (fence, torch...) no longer pulls them back
 wall: true
 
-# The rest only touch players on old clients (the proxy tells this server which ones). Also on a restart.
+# The rest only touch players on old clients (ViaVersion here, or LegacyShapes on the proxy, says which).
+# Also on a restart.
 # Before 1.16 fire can't be aimed at: the hit lands on the block under it, which a modern server breaks.
 # true: for those clients that hit puts the fire out again (plot protection still applies).
 extinguish-fire: true

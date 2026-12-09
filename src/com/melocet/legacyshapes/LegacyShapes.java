@@ -49,12 +49,33 @@ public final class LegacyShapes extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        // Client versions: from the proxy on our channel, or from ViaVersion here once every plugin is up
+        getServer().getMessenger().registerIncomingPluginChannel(this, Clients.CHANNEL, (channel, player, data) -> Clients.fromProxy(player, data));
+        getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler
+            public void onQuit(org.bukkit.event.player.PlayerQuitEvent e) {
+                Clients.forget(e.getPlayer());
+            }
+        }, this);
+        getServer().getScheduler().runTask(this, () -> Clients.init(getLogger()));
         feature("extinguish-fire", new OldClientFeatures.Fire());
         feature("sounds", new OldClientFeatures.Sounds());
         feature("brewing", new OldClientFeatures.Brewing());
         feature("enchanting", new OldClientFeatures.Enchanting());
         feature("slime-bounce", new OldClientFeatures.SlimeBounce());
         feature("elytra", new OldClientFeatures.Elytra());
+    }
+
+    /** /legacyshapes: the client version of everyone online, and where it came from. */
+    @Override
+    public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+        sender.sendMessage("LegacyShapes " + getPluginMeta().getVersion() + (Clients.behindAProxy() ? ", behind a proxy" : "") + ":");
+        for (org.bukkit.entity.Player p : getServer().getOnlinePlayers()) {
+            int v = Clients.protocol(p);
+            String age = v <= 0 ? "modern (unknown)" : v < Clients.V1_8 ? "1.7" : v < Clients.V1_9 ? "1.8" : v < Clients.V1_16 ? "1.9-1.15" : "1.16+";
+            sender.sendMessage(" " + p.getName() + ": protocol " + v + ", " + age + ", from " + Clients.source(p));
+        }
+        return true;
     }
 
     private void feature(String key, org.bukkit.event.Listener listener) {
