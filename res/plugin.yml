@@ -1,5 +1,5 @@
 name: LegacyShapes
-version: '1.2.0'
+version: '1.3.0'
 main: com.melocet.legacyshapes.LegacyShapes
 api-version: '1.21'
 load: STARTUP

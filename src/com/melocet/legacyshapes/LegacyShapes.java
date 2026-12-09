@@ -43,6 +43,7 @@ public final class LegacyShapes extends JavaPlugin {
         if (getConfig().getBoolean("lily-pad", true)) fix("lily pad", this::fixLilyPad);
         if (getConfig().getBoolean("carpet", true)) fix("carpet", this::fixCarpet);
         if (getConfig().getBoolean("candle", true)) fix("candle", this::fixCandles);
+        if (getConfig().getBoolean("wall", true)) fix("wall", this::fixWalls);
         fix("block state cache", this::rebuildStateCaches);
     }
 
@@ -71,10 +72,12 @@ public final class LegacyShapes extends JavaPlugin {
         Class<?> lily = Class.forName(BLOCKS + "LilyPadBlock");
         Class<?> carpet = Class.forName(BLOCKS + "CarpetBlock");
         Class<?> candle = Class.forName(BLOCKS + "CandleBlock");
+        Class<?> wall = Class.forName(BLOCKS + "WallBlock");
         Object registry = staticField("net.minecraft.core.registries.BuiltInRegistries", "BLOCK");
         int states = 0;
         for (Object block : (Iterable<?>) registry) {
-            if (!(ladder.isInstance(block) || lily.isInstance(block) || carpet.isInstance(block) || candle.isInstance(block))) {
+            if (!(ladder.isInstance(block) || lily.isInstance(block) || carpet.isInstance(block) || candle.isInstance(block)
+                    || wall.isInstance(block))) {
                 continue;
             }
             Object definition = block.getClass().getMethod("getStateDefinition").invoke(block);
@@ -135,6 +138,63 @@ public final class LegacyShapes extends JavaPlugin {
         if (done == 0) {
             throw new IllegalStateException("no candle blocks found");
         }
+    }
+
+    /**
+     * Walls: up to 1.15 a wall between two connections is a straight strip 6/16 wide, and the post that
+     * newer walls raise (with something on top, or at a corner) is 8/16. A newer server's post is
+     * therefore 1/16 wider on each side than what an old client sees beside a straight wall, and the
+     * player is pulled back when walking along it. The server's post becomes 6/16 (as wide as the
+     * arms); arms stay as they are. Old clients' own walls are never narrower than that, and newer
+     * clients collide with their own wider post first.
+     */
+    @SuppressWarnings("unchecked")
+    private void fixWalls() throws Exception {
+        Class<?> wallClass = Class.forName(BLOCKS + "WallBlock");
+        Class<?> blockClass = Class.forName(BLOCKS + "Block");
+        Class<?> shapeClass = Class.forName("net.minecraft.world.phys.shapes.VoxelShape");
+        Class<?> shapes = Class.forName("net.minecraft.world.phys.shapes.Shapes");
+        Method box = blockClass.getMethod("box", double.class, double.class, double.class, double.class, double.class, double.class);
+        Method or = shapes.getMethod("or", shapeClass, java.lang.reflect.Array.newInstance(shapeClass, 0).getClass());
+        Method emptyShape = shapes.getMethod("empty");
+        Field collision = field(wallClass, "collisionShapes");
+        if (collision == null) {
+            throw new IllegalStateException("no collisionShapes field in WallBlock");
+        }
+        Object post = box.invoke(null, 5.0, 0.0, 5.0, 11.0, 24.0, 11.0);
+        Object north = box.invoke(null, 5.0, 0.0, 0.0, 11.0, 24.0, 11.0);
+        Object south = box.invoke(null, 5.0, 0.0, 5.0, 11.0, 24.0, 16.0);
+        Object west = box.invoke(null, 0.0, 0.0, 5.0, 11.0, 24.0, 11.0);
+        Object east = box.invoke(null, 5.0, 0.0, 5.0, 16.0, 24.0, 11.0);
+        Object noShapes = java.lang.reflect.Array.newInstance(shapeClass, 0);
+        int walls = 0;
+        for (Object block : (Iterable<?>) staticField("net.minecraft.core.registries.BuiltInRegistries", "BLOCK")) {
+            if (!wallClass.isInstance(block)) continue;
+            Map<Object, Object> byState = new java.util.HashMap<>();
+            Object definition = block.getClass().getMethod("getStateDefinition").invoke(block);
+            for (Object state : (Iterable<?>) definition.getClass().getMethod("getPossibleStates").invoke(definition)) {
+                Object shape = emptyShape.invoke(null);
+                String s = state.toString();
+                if (s.contains("up=true")) shape = or.invoke(null, shape, single(shapeClass, post));
+                if (!s.contains("north=none")) shape = or.invoke(null, shape, single(shapeClass, north));
+                if (!s.contains("south=none")) shape = or.invoke(null, shape, single(shapeClass, south));
+                if (!s.contains("west=none")) shape = or.invoke(null, shape, single(shapeClass, west));
+                if (!s.contains("east=none")) shape = or.invoke(null, shape, single(shapeClass, east));
+                byState.put(state, shape);
+            }
+            java.util.function.Function<Object, Object> lookup = byState::get;
+            collision.set(block, lookup);
+            walls++;
+        }
+        if (walls == 0) {
+            throw new IllegalStateException("no wall blocks found");
+        }
+    }
+
+    private static Object single(Class<?> shapeClass, Object shape) {
+        Object a = java.lang.reflect.Array.newInstance(shapeClass, 1);
+        java.lang.reflect.Array.set(a, 0, shape);
+        return a;
     }
 
     /** The ladder keeps its four facing shapes in a static map (Direction to shape). */

@@ -4,6 +4,9 @@ lily-pad: true
 carpet: true
 # candles (1.17+) show up as cocoa pods on old clients: no collision, so nobody gets pulled back
 candle: true
+# walls: the post is as wide as an old (1.15 and older) client's straight wall, so walking along one
+# with something on top (fence, torch...) no longer pulls them back
+wall: true
 
 # The rest only touch players on old clients (the proxy tells this server which ones). Also on a restart.
 # Before 1.16 fire can't be aimed at: the hit lands on the block under it, which a modern server breaks.
