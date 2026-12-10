@@ -49,6 +49,7 @@ public final class LegacyShapes extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        new org.bstats.bukkit.Metrics(this, 35978);   // bStats: anonymous usage numbers, off in plugins/bStats/config.yml
         // Client versions: from the proxy on our channel, or from ViaVersion here once every plugin is up
         getServer().getMessenger().registerIncomingPluginChannel(this, Clients.CHANNEL, (channel, player, data) -> Clients.fromProxy(player, data));
         getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {

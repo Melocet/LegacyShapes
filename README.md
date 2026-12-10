@@ -46,6 +46,10 @@ client version and where it came from.
 been started once (Paper unpacks its libraries there) and a Velocity jar; set `PAPER`, `VELOCITY` and
 `JDK` (the JDK's `bin` folder) to yours.
 
+## Metrics
+
+On Paper, LegacyShapes sends anonymous usage numbers (server count, versions) to [bStats](https://bstats.org). Turn it off for every plugin with `enabled: false` in `plugins/bStats/config.yml`.
+
 ## License
 
 GPL-3.0 (see `LICENSE`). Parts are adapted from
