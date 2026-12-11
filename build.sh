@@ -5,7 +5,7 @@
 # Only the APIs are needed at compile time; the Minecraft classes are reached by reflection at runtime.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=1.4.0
+VERSION=1.4.1
 JDK=${JDK:-/c/we/jdk-25.0.4.1+1/bin}
 PAPER=${PAPER:-/c/we/s2test}
 VELOCITY=${VELOCITY:-/c/we/stage-proxy-bot/velocity.jar}
